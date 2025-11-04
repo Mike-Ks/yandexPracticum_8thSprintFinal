@@ -51,11 +51,8 @@ func TestAddGetDelete(t *testing.T) {
 	// проверьте, что значения всех полей в полученном объекте совпадают со значениями полей в переменной parcel
 	addedParcel, err := store.Get(parcel.Number)
 	require.NoError(t, err)
-	assert.Equal(t, parcel.Number, addedParcel.Number)
-	assert.Equal(t, addedParcel.Client, parcel.Client, "поле Client в полученном объекте не совпадает со значением в переменной parse")
-	assert.Equal(t, addedParcel.Status, parcel.Status, "поле Status в полученном объекте не совпадает со значением в переменной parse")
-	assert.Equal(t, addedParcel.Address, parcel.Address, "поле Address в полученном объекте не совпадает со значением в переменной parse")
-	assert.Equal(t, addedParcel.CreatedAt, parcel.CreatedAt, "поле CreatedAt в полученном объекте не совпадает со значением в переменной parse")
+	//здесь сравниваем строго потому, что CreatedAt задаётся заранее
+	assert.Equal(t, parcel, addedParcel, "полученный объект не совпадает с переменной parsel")
 	// delete
 	// удалите добавленную посылку, убедитесь в отсутствии ошибки
 	// проверьте, что посылку больше нельзя получить из БД
@@ -168,8 +165,8 @@ func TestGetByClient(t *testing.T) {
 
 	// убедитесь в отсутствии ошибки
 	// убедитесь, что количество полученных посылок совпадает с количеством добавленных
-	require.NoError(t, err, "ошибка получения спискак посылок по идентификатору client")
-	assert.Equal(t, len(storedParcels), len(parcelMap), "количесто добавленных и полученных посылок не совпадает")
+	require.NoError(t, err, "ошибка получения списка посылок по идентификатору client")
+	assert.Len(t, storedParcels, len(parcelMap), "количесто добавленных и полученных посылок не совпадает")
 
 	// check
 	for _, parcel := range storedParcels {
@@ -177,9 +174,6 @@ func TestGetByClient(t *testing.T) {
 		// убедитесь, что все посылки из storedParcels есть в parcelMap
 		// убедитесь, что значения полей полученных посылок заполнены верно
 		source := parcelMap[parcel.Number]
-		assert.Equal(t, source.Client, parcel.Client)
-		assert.Equal(t, source.Status, parcel.Status)
-		assert.Equal(t, source.Address, parcel.Address)
-		assert.Equal(t, source.CreatedAt, parcel.CreatedAt)
+		assert.Equal(t, source, parcel)
 	}
 }
